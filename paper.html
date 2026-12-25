@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMS SECI — Sistem Manajemen Pengetahuan Bisnis Keluarga</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1E3A5F',
+              dark: '#152942',
+              light: '#2A4D7C',
+            },
+            softbg: '#F4F6F9',
+            emerald: {
+              500: '#10B981',
+              600: '#059669',
+            },
+            amber: {
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar for clean professional look */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Smooth fade animation */
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast notification animation */
+    .toast-enter { animation: toastIn 0.3s ease-out forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[#F4F6F9] text-slate-800 font-sans antialiased">
+
+  <!-- =========================================================
+       TOAST NOTIFICATION CONTAINER (Menggantikan alert())
+  ========================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================
+       1. HALAMAN LOGIN / SWITCH ROLE (RBAC)
+  ========================================================== -->
+  <div id="login-screen" class="hidden fixed inset-0 z-50 bg-[#1E3A5F] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 fade-in">
+      <!-- Panel Kiri Info Sistem -->
+      <div class="md:col-span-5 bg-gradient-to-br from-[#1E3A5F] to-[#12243B] text-white p-8 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2.5 bg-white/10 backdrop-blur px-3.5 py-2 rounded-xl mb-6">
+            <i class="fa-solid fa-layer-group text-[#10B981]"></i>
+            <span class="font-bold tracking-wide text-sm">KMS-SECI</span>
+          </div>
+          <h1 class="text-2xl font-bold leading-snug mb-3">Knowledge Management System</h1>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Platform digital berbasis <strong class="text-white">Model SECI</strong> untuk mendokumentasikan resep, SOP produksi, dan mencegah <em>knowledge loss</em> pada bisnis keluarga / UMKM.
+          </p>
+        </div>
+
+        <div class="mt-8 space-y-2.5 text-xs text-slate-300 border-t border-white/15 pt-5">
+          <div class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-[#10B981]"></i> <span>Socialization: Forum Diskusi Internal</span></div>
+          <div class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-[#10B981]"></i> <span>Externalization: Form SOP & Media</span></div>
+          <div class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-[#10B981]"></i> <span>Combination: Repositori & Versioning</span></div>
+          <div class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-[#10B981]"></i> <span>Internalization: Onboarding & Kuis</span></div>
+        </div>
+      </div>
+
+      <!-- Panel Kanan Pilihan Role (RBAC) -->
+      <div class="md:col-span-7 p-8 flex flex-col justify-center">
+        <h2 class="text-xl font-bold text-[#1E3A5F] mb-1">Masuk ke Sistem (RBAC)</h2>
+        <p class="text-sm text-slate-500 mb-6">Pilih peran pengguna untuk simulasi hak akses sesuai Use Case Diagram.</p>
+
+        <div class="space-y-3 mb-6">
+          <!-- Role: Admin -->
+          <button onclick="loginAs('admin')" class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-[#1E3A5F] hover:bg-blue-50/40 transition flex items-center gap-4 group">
+            <div class="w-11 h-11 rounded-xl bg-[#1E3A5F] text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-user-shield text-lg"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 group-hover:text-[#1E3A5F]">Pemilik / Admin</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Akses Penuh</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Verifikasi SOP Draft, kelola versi, unggah SOP langsung Aktif, pantau diskusi.</p>
+            </div>
+          </button>
+
+          <!-- Role: Karyawan Senior -->
+          <button onclick="loginAs('senior')" class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-[#1E3A5F] hover:bg-blue-50/40 transition flex items-center gap-4 group">
+            <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-user-tie text-lg"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 group-hover:text-[#1E3A5F]">Karyawan Senior</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Kontributor</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Unggah draf SOP/resep baru, edit versi, jawab pertanyaan di forum diskusi.</p>
+            </div>
+          </button>
+
+          <!-- Role: Karyawan Baru -->
+          <button onclick="loginAs('baru')" class="w-full text-left p-4 rounded-xl border border-slate-200 hover:border-[#1E3A5F] hover:bg-blue-50/40 transition flex items-center gap-4 group">
+            <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-user-graduate text-lg"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 group-hover:text-[#1E3A5F]">Karyawan Baru</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">Pembelajar</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Baca SOP Aktif, tanya jawab di forum, kerjakan daftar onboarding & kuis.</p>
+            </div>
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 text-center">
+          Studi Kasus Simulasi: <strong>Warung Kuliner Keluarga "Dapur Sari Rasa"</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APLIKASI UTAMA (SIDEBAR + TOPBAR + KONTEN)
+  ========================================================== -->
+  <div id="app-shell" class="min-h-screen flex">
+
+    <!-- Overlay Sidebar Mobile -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-slate-900/50 z-30 lg:hidden"></div>
+
+    <!-- SIDEBAR KIRI -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#1E3A5F] text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl lg:shadow-none">
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#10B981] text-white flex items-center justify-center shadow-md">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm leading-tight tracking-wide">KMS-SECI</div>
+            <div class="text-[11px] text-slate-300 leading-tight">Dapur Sari Rasa</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-1">
+        <div class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Menu Utama</div>
+
+        <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Dashboard Utama</span>
+        </button>
+
+        <button data-nav="repositori" onclick="navigateTo('repositori')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-book-open w-5 text-center"></i>
+            <span>Repositori SOP</span>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-slate-200">C</span>
+        </button>
+
+        <button data-nav="unggah" onclick="navigateTo('unggah')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-cloud-arrow-up w-5 text-center"></i>
+            <span>Unggah SOP Baru</span>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-slate-200">E</span>
+        </button>
+
+        <button data-nav="forum" onclick="navigateTo('forum')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-comments w-5 text-center"></i>
+            <span>Forum Diskusi</span>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-slate-200">S</span>
+        </button>
+
+        <button data-nav="onboarding" onclick="navigateTo('onboarding')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-graduation-cap w-5 text-center"></i>
+            <span>Onboarding & Kuis</span>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/15 text-slate-200">I</span>
+        </button>
+
+        <div class="pt-5 px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Keterangan SECI</div>
+        <div class="px-3 space-y-2 text-[11px] text-slate-300">
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span> <strong>S</strong> — Socialization</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> <strong>E</strong> — Externalization</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span> <strong>C</strong> — Combination</div>
+          <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-400"></span> <strong>I</strong> — Internalization</div>
+        </div>
+      </nav>
+
+      <!-- Footer Logout / Ganti Role -->
+      <div class="p-3 border-t border-white/10">
+        <button onclick="openLoginScreen()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-white/10 transition">
+          <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+          <span>Ganti Peran / Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN KANAN -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOPBAR -->
+      <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-xl">
+          <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+
+          <!-- Search Bar Cepat Global -->
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input
+              id="global-search"
+              type="text"
+              placeholder="Cari cepat SOP, resep, troubleshooting..."
+              onkeydown="if(event.key==='Enter') handleGlobalSearch()"
+              class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent rounded-xl focus:bg-white focus:border-[#1E3A5F] focus:outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- Profil & Simulasi Switch Role -->
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-2 bg-slate-100 rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] font-semibold text-slate-500">Peran:</span>
+            <select id="role-switcher" onchange="loginAs(this.value)" class="bg-transparent text-xs font-bold text-[#1E3A5F] focus:outline-none cursor-pointer">
+              <option value="admin">Pemilik / Admin</option>
+              <option value="senior">Karyawan Senior</option>
+              <option value="baru">Karyawan Baru</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+            <div id="topbar-avatar" class="w-9 h-9 rounded-full bg-[#1E3A5F] text-white font-bold text-xs flex items-center justify-center">HS</div>
+            <div class="hidden md:block leading-tight">
+              <div id="topbar-name" class="text-sm font-bold text-slate-800">Hendra Saputra</div>
+              <div id="topbar-role" class="text-[11px] text-emerald-600 font-semibold">Pemilik / Admin</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWPORT -->
+      <main class="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
+
+        <!-- =========================================================
+             2. DASHBOARD UTAMA
+        ========================================================== -->
+        <section id="view-dashboard" class="view-section fade-in space-y-6">
+          <!-- Banner Sambutan -->
+          <div class="bg-gradient-to-r from-[#1E3A5F] to-[#2B5080] rounded-2xl p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+            <div>
+              <h1 class="text-xl lg:text-2xl font-bold">Selamat Datang, <span id="dash-greeting-name">Hendra Saputra</span></h1>
+              <p class="text-slate-200 text-sm mt-1">
+                Pantau siklus pengetahuan operasional <strong>Dapur Sari Rasa</strong> agar standar mutu selalu terjaga.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="navigateTo('unggah')" class="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-sm font-semibold transition flex items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Unggah SOP Baru
+              </button>
+              <button onclick="navigateTo('repositori')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition">
+                Lihat Repositori
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Statistik -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total SOP Aktif</p>
+                <p id="stat-sop-aktif" class="text-2xl font-extrabold text-[#1E3A5F] mt-1">0</p>
+                <span class="text-[11px] text-emerald-600 font-medium">Terverifikasi & siap pakai</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#10B981] flex items-center justify-center text-xl">
+                <i class="fa-solid fa-file-circle-check"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Draft Menunggu Verifikasi</p>
+                <p id="stat-sop-draft" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+                <span class="text-[11px] text-slate-400">Perlu persetujuan Admin</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-[#F59E0B] flex items-center justify-center text-xl">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Diskusi Aktif</p>
+                <p id="stat-diskusi" class="text-2xl font-extrabold text-[#1E3A5F] mt-1">0</p>
+                <span class="text-[11px] text-sky-600 font-medium">Berbagi tacit knowledge</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-comments"></i>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Karyawan Lulus Onboarding</p>
+                <p id="stat-onboarding" class="text-2xl font-extrabold text-[#1E3A5F] mt-1">3 / 4</p>
+                <span class="text-[11px] text-slate-400">Progres kuis internalisasi</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-award"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visualisasi 4 Kuadran Model SECI (Interaktif) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-[#1E3A5F]">Siklus Knowledge Management — Model SECI</h2>
+                <p class="text-xs text-slate-500">Klik salah satu kuadran di bawah untuk langsung menuju modul fitur terkait.</p>
+              </div>
+              <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 w-fit">Nonaka & Takeuchi</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <button onclick="navigateTo('forum')" class="text-left p-5 rounded-2xl bg-sky-50 border border-sky-200 hover:shadow-md hover:border-sky-400 transition group">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wide text-sky-700">Socialization</span>
+                  <span class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs font-bold">S</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-600 mb-1">Tacit → Tacit</div>
+                <p class="text-xs text-slate-500 leading-relaxed mb-3">Berbagi pengalaman operasional secara langsung melalui forum diskusi & komentar.</p>
+                <span class="text-xs font-bold text-sky-700 group-hover:underline">Buka Forum Diskusi →</span>
+              </button>
+
+              <button onclick="navigateTo('unggah')" class="text-left p-5 rounded-2xl bg-emerald-50 border border-emerald-200 hover:shadow-md hover:border-emerald-400 transition group">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wide text-emerald-700">Externalization</span>
+                  <span class="w-8 h-8 rounded-lg bg-[#10B981] text-white flex items-center justify-center text-xs font-bold">E</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-600 mb-1">Tacit → Explicit</div>
+                <p class="text-xs text-slate-500 leading-relaxed mb-3">Dokumentasikan resep, SOP produksi, & troubleshooting ke dalam format digital.</p>
+                <span class="text-xs font-bold text-emerald-700 group-hover:underline">Unggah SOP Baru →</span>
+              </button>
+
+              <button onclick="navigateTo('repositori')" class="text-left p-5 rounded-2xl bg-amber-50 border border-amber-200 hover:shadow-md hover:border-amber-400 transition group">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wide text-amber-700">Combination</span>
+                  <span class="w-8 h-8 rounded-lg bg-[#F59E0B] text-white flex items-center justify-center text-xs font-bold">C</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-600 mb-1">Explicit → Explicit</div>
+                <p class="text-xs text-slate-500 leading-relaxed mb-3">Kategorisasi, pencarian kata kunci, & riwayat versi dokumen (versioning).</p>
+                <span class="text-xs font-bold text-amber-700 group-hover:underline">Buka Repositori →</span>
+              </button>
+
+              <button onclick="navigateTo('onboarding')" class="text-left p-5 rounded-2xl bg-rose-50 border border-rose-200 hover:shadow-md hover:border-rose-400 transition group">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wide text-rose-700">Internalization</span>
+                  <span class="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center text-xs font-bold">I</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-600 mb-1">Explicit → Tacit</div>
+                <p class="text-xs text-slate-500 leading-relaxed mb-3">Daftar baca wajib SOP & kuis pemahaman interaktif untuk karyawan baru.</p>
+                <span class="text-xs font-bold text-rose-700 group-hover:underline">Mulai Onboarding →</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2 Kolom: Pembaruan SOP Terbaru & Diskusi Terbaru -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-[#1E3A5F]">Pembaruan SOP Terbaru</h3>
+                <button onclick="navigateTo('repositori')" class="text-xs font-semibold text-[#1E3A5F] hover:underline">Lihat semua</button>
+              </div>
+              <div id="dash-recent-sops" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-[#1E3A5F]">Diskusi yang Butuh Tanggapan</h3>
+                <button onclick="navigateTo('forum')" class="text-xs font-semibold text-[#1E3A5F] hover:underline">Ke Forum</button>
+              </div>
+              <div id="dash-recent-discussions" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             3. REPOSITORI & PENCARIAN SOP (COMBINATION)
+        ========================================================== -->
+        <section id="view-repositori" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-[#1E3A5F]">Repositori & Pencarian SOP</h1>
+              <p class="text-sm text-slate-500">Tahap <strong>Combination</strong> — Kelola, cari, dan tinjau riwayat versi dokumen operasional.</p>
+            </div>
+            <button onclick="navigateTo('unggah')" class="px-4 py-2 rounded-xl bg-[#1E3A5F] hover:bg-[#152942] text-white text-sm font-semibold transition w-fit flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Tambah SOP
+            </button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="relative">
+              <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="repo-search" type="text" oninput="renderRepository()" placeholder="Cari judul / isi / tag..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]" />
+            </div>
+
+            <select id="repo-cat" onchange="renderRepository()" class="py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]">
+              <option value="ALL">Semua Kategori</option>
+              <option value="Produksi">Produksi</option>
+              <option value="Kasir & POS">Kasir & POS</option>
+              <option value="Layanan Pelanggan">Layanan Pelanggan</option>
+              <option value="Kebersihan">Kebersihan</option>
+            </select>
+
+            <select id="repo-status" onchange="renderRepository()" class="py-2 px-3 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]">
+              <option value="ALL">Semua Status</option>
+              <option value="Aktif">Aktif (Terverifikasi)</option>
+              <option value="Draft">Draft (Menunggu Admin)</option>
+            </select>
+
+            <button onclick="resetRepoFilters()" class="py-2 px-3 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+            </button>
+          </div>
+
+          <!-- Daftar Kartu SOP -->
+          <div id="repo-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- =========================================================
+             4. FORM UNGGAH / EDIT SOP (EXTERNALIZATION)
+        ========================================================== -->
+        <section id="view-unggah" class="view-section hidden fade-in max-w-4xl mx-auto space-y-5">
+          <div>
+            <h1 id="form-sop-title" class="text-xl font-bold text-[#1E3A5F]">Form Unggah SOP Baru</h1>
+            <p class="text-sm text-slate-500">Tahap <strong>Externalization</strong> — Ubah pengalaman kerja (<em>tacit</em>) menjadi panduan tertulis (<em>explicit</em>).</p>
+          </div>
+
+          <form id="sop-form" onsubmit="handleSaveSop(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+            <input type="hidden" id="edit-sop-id" value="" />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Judul Prosedur / SOP <span class="text-rose-500">*</span></label>
+                <input id="inp-judul" type="text" required placeholder="Contoh: Resep Standar Bumbu Dasar Ayam Bakar Madu" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori Operasional <span class="text-rose-500">*</span></label>
+                <select id="inp-kategori" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]">
+                  <option value="Produksi">Produksi</option>
+                  <option value="Kasir & POS">Kasir & POS</option>
+                  <option value="Layanan Pelanggan">Layanan Pelanggan</option>
+                  <option value="Kebersihan">Kebersihan</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tag / Kata Kunci (pisahkan koma)</label>
+                <input id="inp-tags" type="text" placeholder="resep, bumbu, dapur, kualitas" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Alat & Bahan yang Dibutuhkan</label>
+              <textarea id="inp-bahan" rows="2" placeholder="Contoh: Bawang merah 200gr, madu hutan 100ml, timbangan digital, wajan antilengket..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Langkah Kerja Berurutan (1 baris per langkah) <span class="text-rose-500">*</span></label>
+              <textarea id="inp-langkah" rows="5" required placeholder="1. Siapkan seluruh bahan sesuai takaran timbangan.&#10;2. Haluskan bumbu hingga benar-benar lembut.&#10;3. Tumis dengan api kecil selama 15 menit hingga harum." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Catatan Troubleshooting / Tips Penting</label>
+              <textarea id="inp-troubleshooting" rows="2" placeholder="Contoh: Jika bumbu terlalu kental atau gosong di tepi, tambahkan 30ml air matang hangat lalu kecilkan api." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]"></textarea>
+            </div>
+
+            <!-- Catatan Perubahan (Hanya muncul saat Edit / Versioning) -->
+            <div id="change-note-wrap" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl">
+              <label class="block text-xs font-bold text-amber-800 mb-1">Catatan Perubahan Versi (Versioning)</label>
+              <input id="inp-change-note" type="text" placeholder="Jelaskan apa yang diperbarui dari versi sebelumnya..." class="w-full px-3 py-2 text-sm bg-white border border-amber-300 rounded-lg focus:outline-none focus:border-amber-500" />
+              <p class="text-[11px] text-amber-700 mt-1">Nomor versi akan otomatis naik (+0.1) dan versi lama tetap tersimpan di riwayat.</p>
+            </div>
+
+            <!-- Simulasi Lampiran Foto / Video -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Lampiran Media Pendukung (Foto / Video Panduan)</label>
+              <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#1E3A5F] rounded-xl p-5 cursor-pointer transition bg-slate-50">
+                <i class="fa-solid fa-photo-film text-2xl text-slate-400 mb-2"></i>
+                <span id="file-label" class="text-xs font-medium text-slate-600">Klik untuk pilih simulasi file foto/video panduan</span>
+                <input id="inp-media" type="file" accept="image/*,video/*" class="hidden" onchange="document.getElementById('file-label').textContent = this.files[0] ? 'File dipilih: ' + this.files[0].name : 'Klik untuk pilih simulasi file'" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
+              <button type="button" onclick="cancelEditSop()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+              <button id="btn-submit-sop" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#10B981] hover:bg-[#059669] transition flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan SOP
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- =========================================================
+             5. FORUM DISKUSI INTERNAL (SOCIALIZATION)
+        ========================================================== -->
+        <section id="view-forum" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-[#1E3A5F]">Forum Diskusi Internal</h1>
+              <p class="text-sm text-slate-500">Tahap <strong>Socialization</strong> — Ruang tanya jawab & berbagi pengalaman praktis (<em>tacit ke tacit</em>).</p>
+            </div>
+            <button onclick="toggleNewTopicForm()" class="px-4 py-2 rounded-xl bg-[#1E3A5F] hover:bg-[#152942] text-white text-sm font-semibold transition w-fit flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square"></i> Buat Topik Baru
+            </button>
+          </div>
+
+          <!-- Form Topik Baru -->
+          <form id="new-topic-form" onsubmit="handleCreateTopic(event)" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 fade-in">
+            <h3 class="font-bold text-sm text-[#1E3A5F]">Mulai Diskusi Baru</h3>
+            <input id="topic-title" type="text" required placeholder="Judul pertanyaan atau pengalaman operasional..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="topic-cat" class="px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]">
+                <option value="Produksi">Produksi</option>
+                <option value="Kasir & POS">Kasir & POS</option>
+                <option value="Layanan Pelanggan">Layanan Pelanggan</option>
+                <option value="Kebersihan">Kebersihan</option>
+              </select>
+            </div>
+            <textarea id="topic-body" rows="3" required placeholder="Ceritakan kendala atau pertanyaan Anda secara jelas..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleNewTopicForm()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#10B981] text-white">Kirim Topik</button>
+            </div>
+          </form>
+
+          <!-- Daftar Topik Diskusi -->
+          <div id="forum-list" class="space-y-4"></div>
+        </section>
+
+        <!-- =========================================================
+             6. MODUL ONBOARDING & KUIS (INTERNALIZATION)
+        ========================================================== -->
+        <section id="view-onboarding" class="view-section hidden fade-in space-y-6">
+          <div>
+            <h1 class="text-xl font-bold text-[#1E3A5F]">Modul Onboarding & Kuis Pemahaman</h1>
+            <p class="text-sm text-slate-500">Tahap <strong>Internalization</strong> — Pembelajaran mandiri SOP wajib & evaluasi pemahaman karyawan baru.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Checklist Baca Wajib -->
+            <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+              <h2 class="font-bold text-[#1E3A5F] mb-1">Daftar Baca Wajib SOP</h2>
+              <p class="text-xs text-slate-500 mb-4">Centang setelah Anda membaca dan memahami setiap prosedur.</p>
+
+              <!-- Progress Bar -->
+              <div class="mb-5">
+                <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                  <span class="text-slate-600">Progres Pembelajaran</span>
+                  <span id="onboard-progress-text" class="text-[#10B981]">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="onboard-progress-bar" class="h-full bg-[#10B981] rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div id="onboarding-checklist" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Kuis Interaktif -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-bold text-[#1E3A5F]">Kuis Evaluasi Operasional (5 Soal)</h2>
+                  <p class="text-xs text-slate-500">Nilai minimal lulus: <strong>80</strong> (4 dari 5 jawaban benar).</p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">Wajib</span>
+              </div>
+
+              <form id="quiz-form" onsubmit="handleSubmitQuiz(event)" class="space-y-5"></form>
+
+              <div id="quiz-result" class="hidden mt-6 p-5 rounded-2xl border fade-in"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL DETAIL SOP + RIWAYAT VERSI + KOMENTAR
+  ========================================================== -->
+  <div id="sop-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden fade-in">
+      <!-- Header Modal -->
+      <div class="px-6 py-4 bg-[#1E3A5F] text-white flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="modal-sop-cat" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15"></span>
+            <span id="modal-sop-ver" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/30"></span>
+            <span id="modal-sop-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <h2 id="modal-sop-title" class="text-lg font-bold leading-snug"></h2>
+          <p id="modal-sop-meta" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <button onclick="closeSopModal()" class="text-slate-300 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Body Modal (Scrollable) -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Toolbar Aksi Cepat -->
+        <div class="flex flex-wrap items-center gap-2 pb-4 border-b border-slate-100">
+          <button id="modal-btn-approve" onclick="approveCurrentSop()" class="hidden px-3.5 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-check-double"></i> Verifikasi / Setujui SOP
+          </button>
+          <button id="modal-btn-edit" onclick="editCurrentSop()" class="px-3.5 py-2 rounded-xl bg-[#1E3A5F] hover:bg-[#152942] text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-pen"></i> Edit & Buat Versi Baru
+          </button>
+          <button onclick="toggleVersionHistory()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left"></i> Riwayat Versi
+          </button>
+        </div>
+
+        <!-- Panel Riwayat Versi (Collapsible) -->
+        <div id="modal-version-panel" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+          <h4 class="text-xs font-bold text-[#1E3A5F] uppercase tracking-wide">Riwayat Perubahan Dokumen (Versioning)</h4>
+          <div id="modal-version-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Alat & Bahan -->
+        <div>
+          <h4 class="text-sm font-bold text-[#1E3A5F] mb-2"><i class="fa-solid fa-list-check mr-1.5 text-slate-400"></i>Alat & Bahan</h4>
+          <p id="modal-sop-bahan" class="text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-100"></p>
+        </div>
+
+        <!-- Langkah Kerja -->
+        <div>
+          <h4 class="text-sm font-bold text-[#1E3A5F] mb-2"><i class="fa-solid fa-shoe-prints mr-1.5 text-slate-400"></i>Langkah Kerja Prosedur</h4>
+          <ol id="modal-sop-langkah" class="space-y-2 text-sm text-slate-700"></ol>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <h4 class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Catatan Troubleshooting</h4>
+          <p id="modal-sop-trouble" class="text-sm text-amber-900"></p>
+        </div>
+
+        <!-- Kolom Komentar / Tanya Jawab (Socialization) -->
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <h4 class="text-sm font-bold text-[#1E3A5F]"><i class="fa-solid fa-comments mr-1.5 text-sky-600"></i>Tanya Jawab & Komentar SOP (Socialization)</h4>
+          <div id="modal-comments-list" class="space-y-2.5"></div>
+          <form onsubmit="handleAddSopComment(event)" class="flex gap-2">
+            <input id="modal-comment-input" type="text" required placeholder="Tulis pertanyaan atau tips tambahan terkait SOP ini..." class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Kirim</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC & DUMMY DATA
+  ========================================================== -->
+  <script>
+    // Konfigurasi Role Pengguna (RBAC)
+    const ROLES = {
+      admin: { key: 'admin', name: 'Hendra Saputra', roleLabel: 'Pemilik / Admin', initials: 'HS', color: 'bg-[#1E3A5F]' },
+      senior: { key: 'senior', name: 'Siti Aminah', roleLabel: 'Karyawan Senior', initials: 'SA', color: 'bg-amber-500' },
+      baru: { key: 'baru', name: 'Rizky Pratama', roleLabel: 'Karyawan Baru', initials: 'RP', color: 'bg-sky-600' },
+    };
+
+    let currentRole = 'admin';
+    let currentSopId = null;
+
+    // Dummy Data SOP Realistis Bisnis Keluarga Kuliner
+    let sops = [
+      {
+        id: 1,
+        title: 'Resep Standar Bumbu Dasar Ayam Bakar Madu',
+        category: 'Produksi',
+        tags: ['resep', 'bumbu', 'dapur', 'ayam'],
+        version: '2.0',
+        status: 'Aktif',
+        author: 'Hendra Saputra',
+        updatedAt: '24 Des 2026',
+        bahan: 'Bawang merah 250gr, bawang putih 150gr, kemiri sangrai 50gr, madu hutan 120ml, kecap manis 100ml, garam 2 sdm, ketumbar 1 sdm.',
+        langkah: [
+          'Cuci bersih seluruh rempah lalu tiriskan hingga tidak terlalu basah.',
+          'Haluskan bawang merah, bawang putih, kemiri sangrai, dan ketumbar menggunakan blender.',
+          'Tumis bumbu halus dengan api kecil menggunakan minyak secukupnya selama 15 menit hingga harum dan berubah warna.',
+          'Masukkan madu hutan dan kecap manis, aduk perlahan selama 5 menit hingga mengental.',
+          'Dinginkan bumbu sebelum disimpan di wadah kedap udara di chiller (tahan maksimal 7 hari).'
+        ],
+        troubleshooting: 'Jika bumbu terasa sedikit pahit akibat api terlalu besar saat menumis, jangan tambahkan gula pasir; tambahkan 30ml air hangat dan 1 sdm madu agar rasa kembali seimbang.',
+        versions: [
+          { ver: 'v2.0', date: '24 Des 2026', author: 'Hendra Saputra', note: 'Penyesuaian takaran madu dari 100ml menjadi 120ml untuk konsistensi karamelisasi.' },
+          { ver: 'v1.0', date: '10 Nov 2026', author: 'Siti Aminah', note: 'Dokumentasi awal resep warisan keluarga ke bentuk tertulis.' }
+        ],
+        comments: [
+          { author: 'Rizky Pratama', role: 'Karyawan Baru', time: '2 jam lalu', text: 'Apakah bawang putihnya perlu dikukus dulu sebelum diblender agar tidak langu?' },
+          { author: 'Siti Aminah', role: 'Karyawan Senior', time: '1 jam lalu', text: 'Tidak perlu dikukus, cukup ditumis agak lama dengan api kecil sampai minyaknya keluar.' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Prosedur Tutup Kasir & Rekonsiliasi POS Harian',
+        category: 'Kasir & POS',
+        tags: ['kasir', 'pos', 'uang', 'laporan'],
+        version: '1.2',
+        status: 'Aktif',
+        author: 'Hendra Saputra',
+        updatedAt: '20 Des 2026',
+        bahan: 'Mesin POS tablet, laci kasir, nota fisik cadangan, buku log selisih kas.',
+        langkah: [
+          'Tutup transaksi terakhir 15 menit setelah jam operasional berakhir.',
+          'Hitung uang tunai di laci kasir dan pisahkan modal awal (Rp300.000) untuk esok hari.',
+          'Buka menu Laporan Harian di aplikasi POS dan cocokkan total Tunai serta QRIS.',
+          'Catat jika terdapat selisih kas beserta alasannya pada buku log.'
+        ],
+        troubleshooting: 'Jika terjadi selisih QRIS akibat pembayaran belum masuk mutasi, foto bukti transaksi pelanggan dan tandai "Pending Verifikasi" di buku log.',
+        versions: [
+          { ver: 'v1.2', date: '20 Des 2026', author: 'Hendra Saputra', note: 'Penambahan langkah pencocokan mutasi QRIS otomatis.' },
+          { ver: 'v1.0', date: '02 Okt 2026', author: 'Hendra Saputra', note: 'SOP awal tutup kasir.' }
+        ],
+        comments: []
+      },
+      {
+        id: 3,
+        title: 'Penanganan Keluhan Pelanggan Pesanan Online (Ojek Online)',
+        category: 'Layanan Pelanggan',
+        tags: ['komplain', 'pelanggan', 'ojol', 'garansi'],
+        version: '1.0',
+        status: 'Aktif',
+        author: 'Siti Aminah',
+        updatedAt: '18 Des 2026',
+        bahan: 'Template pesan permintaan maaf, label segel kemasan, kartu garansi rasa.',
+        langkah: [
+          'Dengarkan keluhan pelanggan dengan tenang tanpa menyalahkan pihak kurir.',
+          'Minta foto kondisi makanan atau nota pesanan sebagai bukti evaluasi internal.',
+          'Tawarkan opsi pengembalian dana sebagian atau pengiriman ulang menu pengganti gratis.',
+          'Catat jenis keluhan pada grup koordinasi agar tidak terulang.'
+        ],
+        troubleshooting: 'Apabila pelanggan terlihat sangat emosi di telepon, segera eskalasikan percakapan ke Pemilik/Admin.',
+        versions: [
+          { ver: 'v1.0', date: '18 Des 2026', author: 'Siti Aminah', note: 'Rilis awal standar penanganan komplain.' }
+        ],
+        comments: []
+      },
+      {
+        id: 4,
+        title: 'Standar Sanitasi & Deep Cleaning Area Dapur Sore',
+        category: 'Kebersihan',
+        tags: ['sanitasi', 'dapur', 'higienis'],
+        version: '1.1',
+        status: 'Draft',
+        author: 'Siti Aminah',
+        updatedAt: '25 Des 2026',
+        bahan: 'Sabun food-grade, kain mikrofiber warna biru (meja) & kuning (kompor), cairan disinfektan.',
+        langkah: [
+          'Matikan seluruh kompor dan pastikan regulator gas dalam posisi tertutup.',
+          'Bersihkan permukaan meja persiapan menggunakan air hangat dan sabun food-grade.',
+          'Cuci saringan minyak dan buang sisa makanan ke tempat sampah tertutup.',
+          'Pel lantai dapur menggunakan air bersih hangat sebelum mengunci pintu belakang.'
+        ],
+        troubleshooting: 'Gunakan air panas + perasan jeruk nipis jika terdapat kerak minyak membandel di area tungku.',
+        versions: [
+          { ver: 'v1.1', date: '25 Des 2026', author: 'Siti Aminah', note: 'Pembaruan kode warna kain mikrofiber (menunggu verifikasi Admin).' }
+        ],
+        comments: []
+      },
+      {
+        id: 5,
+        title: 'Teknik Penggorengan Tahu & Tempe Agar Renyah Tahan Lama',
+        category: 'Produksi',
+        tags: ['goreng', 'dapur', 'tahu', 'tempe'],
+        version: '1.0',
+        status: 'Draft',
+        author: 'Siti Aminah',
+        updatedAt: '25 Des 2026',
+        bahan: 'Minyak goreng jernih, termometer minyak, saringan stainless, nampan kertas penyerap minyak.',
+        langkah: [
+          'Panaskan minyak pada suhu stabil sekitar 170°C.',
+          'Masukkan tahu/tempe secukupnya (jangan terlalu penuh agar suhu tidak turun drastis).',
+          'Goreng hingga warna kuning keemasan lalu tiriskan secara vertikal.'
+        ],
+        troubleshooting: 'Jika minyak mulai berbusa pekat, segera ganti dengan minyak baru agar tidak memengaruhi aroma.',
+        versions: [
+          { ver: 'v1.0', date: '25 Des 2026', author: 'Siti Aminah', note: 'Draft baru hasil wawancara pengalaman dapur.' }
+        ],
+        comments: []
+      }
+    ];
+
+    // Dummy Data Forum Diskusi (Socialization)
+    let discussions = [
+      {
+        id: 1,
+        title: 'Cara menjaga kerenyahan kemasan saat hujan deras (delivery)?',
+        category: 'Layanan Pelanggan',
+        author: 'Siti Aminah',
+        role: 'Karyawan Senior',
+        time: '3 jam lalu',
+        body: 'Minggu ini sering hujan saat jam makan siang. Beberapa pelanggan bilang ayam gorengnya sedikit lembek karena uap panas terperangkap di dalam kotak. Ada saran teknik pelubangan kotak yang aman?',
+        replies: [
+          { author: 'Hendra Saputra', role: 'Pemilik / Admin', time: '1 jam lalu', text: 'Gunakan kotak kertas dengan 2 lubang ventilasi kecil di sisi atas dan beri alas kertas minyak agar uap tidak mengembun.' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Tips menyimpan daun kemangi agar tidak cepat hitam di chiller',
+        category: 'Produksi',
+        author: 'Rizky Pratama',
+        role: 'Karyawan Baru',
+        time: 'Kemarin',
+        body: 'Daun kemangi stok pagi sering sudah layu saat sore hari. Bagaimana cara penyimpanan yang benar dari senior di dapur?',
+        replies: []
+      }
+    ];
+
+    // Status Checklist Onboarding (ID SOP yang sudah dicentang)
+    let onboardingChecked = [1];
+
+    // Data Kuis Onboarding (5 Soal)
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Berapa lama batas maksimal penyimpanan bumbu dasar ayam bakar madu di dalam chiller?',
+        options: ['3 hari', '5 hari', '7 hari', '14 hari'],
+        answer: 2,
+        explain: 'Sesuai SOP v2.0, bumbu yang sudah didinginkan dalam wadah kedap udara tahan maksimal 7 hari.'
+      },
+      {
+        q: 'Berapa nominal modal awal yang harus dipisahkan di laci kasir saat tutup toko?',
+        options: ['Rp100.000', 'Rp200.000', 'Rp300.000', 'Rp500.000'],
+        answer: 2,
+        explain: 'Modal awal wajib dipisahkan sebesar Rp300.000 untuk operasional keesokan harinya.'
+      },
+      {
+        q: 'Langkah pertama saat menerima keluhan pelanggan dari ojek online adalah...',
+        options: ['Menyalahkan kurir', 'Mendengarkan dengan tenang', 'Langsung menutup telepon', 'Menolak komplain'],
+        answer: 1,
+        explain: 'Tenang, dengarkan keluhan tanpa menyalahkan pihak kurir, lalu minta foto bukti pesanan.'
+      },
+      {
+        q: 'Apa yang harus dilakukan jika terjadi selisih QRIS saat tutup kasir?',
+        options: ['Mengabaikannya', 'Menutupi dengan uang pribadi', 'Foto bukti & tandai Pending Verifikasi', 'Menghapus transaksi'],
+        answer: 2,
+        explain: 'Catat dan foto bukti transaksi agar bisa dicocokkan dengan mutasi bank oleh Admin.'
+      },
+      {
+        q: 'Dalam Model SECI, proses mengubah resep lisan menjadi SOP tertulis disebut tahap...',
+        options: ['Socialization', 'Externalization', 'Combination', 'Internalization'],
+        answer: 1,
+        explain: 'Externalization adalah konversi pengetahuan tacit (lisan/pengalaman) menjadi explicit (dokumen tertulis).'
+      }
+    ];
+
+    // =========================================================
+    // HELPER: TOAST NOTIFICATION
+    // =========================================================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-[#10B981] text-white',
+        warning: 'bg-[#F59E0B] text-white',
+        info: 'bg-[#1E3A5F] text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2.5 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    // =========================================================
+    // NAVIGASI & ROLE SWITCHING
+    // =========================================================
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function openLoginScreen() {
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function loginAs(roleKey) {
+      currentRole = roleKey;
+      const user = ROLES[roleKey];
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('role-switcher').value = roleKey;
+      document.getElementById('topbar-name').textContent = user.name;
+      document.getElementById('topbar-role').textContent = user.roleLabel;
+      document.getElementById('dash-greeting-name').textContent = user.name;
+      const avatar = document.getElementById('topbar-avatar');
+      avatar.textContent = user.initials;
+      avatar.className = `w-9 h-9 rounded-full ${user.color} text-white font-bold text-xs flex items-center justify-center`;
+
+      showToast(`Masuk sebagai ${user.roleLabel} (${user.name})`, 'info');
+      renderAll();
+    }
+
+    function navigateTo(view) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === view) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold bg-white/15 text-white transition';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition';
+        }
+      });
+
+      // Tutup sidebar otomatis di mobile
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    function handleGlobalSearch() {
+      const q = document.getElementById('global-search').value.trim();
+      document.getElementById('repo-search').value = q;
+      navigateTo('repositori');
+      renderRepository();
+    }
+
+    // =========================================================
+    // RENDER DASHBOARD
+    // =========================================================
+    function renderDashboard() {
+      const aktif = sops.filter(s => s.status === 'Aktif').length;
+      const draft = sops.filter(s => s.status === 'Draft').length;
+      document.getElementById('stat-sop-aktif').textContent = aktif;
+      document.getElementById('stat-sop-draft').textContent = draft;
+      document.getElementById('stat-diskusi').textContent = discussions.length;
+
+      const recentSopEl = document.getElementById('dash-recent-sops');
+      recentSopEl.innerHTML = sops.slice(0, 3).map(s => `
+        <div onclick="openSopModal(${s.id})" class="p-3.5 rounded-xl border border-slate-100 hover:border-[#1E3A5F]/40 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-slate-800 truncate">${s.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${s.category} • v${s.version} • ${s.updatedAt}</div>
+          </div>
+          <span class="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full ${s.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${s.status}</span>
+        </div>
+      `).join('');
+
+      const recentDiscEl = document.getElementById('dash-recent-discussions');
+      recentDiscEl.innerHTML = discussions.slice(0, 3).map(d => `
+        <div onclick="navigateTo('forum')" class="p-3.5 rounded-xl border border-slate-100 hover:border-sky-300 hover:bg-sky-50/30 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${d.category}</span>
+            <span class="text-[11px] text-slate-400">${d.time}</span>
+          </div>
+          <div class="font-bold text-sm text-slate-800">${d.title}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${d.replies.length} balasan • oleh ${d.author}</div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // RENDER REPOSITORI SOP (COMBINATION)
+    // =========================================================
+    function resetRepoFilters() {
+      document.getElementById('repo-search').value = '';
+      document.getElementById('repo-cat').value = 'ALL';
+      document.getElementById('repo-status').value = 'ALL';
+      renderRepository();
+    }
+
+    function renderRepository() {
+      const q = (document.getElementById('repo-search').value || '').toLowerCase();
+      const cat = document.getElementById('repo-cat').value;
+      const status = document.getElementById('repo-status').value;
+
+      const filtered = sops.filter(s => {
+        const matchQ = s.title.toLowerCase().includes(q) || s.tags.join(' ').toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
+        const matchCat = cat === 'ALL' || s.category === cat;
+        const matchStatus = status === 'ALL' || s.status === status;
+        return matchQ && matchCat && matchStatus;
+      });
+
+      const grid = document.getElementById('repo-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">Tidak ada dokumen SOP yang sesuai dengan filter pencarian.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-[#1E3A5F]/40 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${s.category}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#1E3A5F]">v${s.version}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${s.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${s.status}</span>
+              </div>
+            </div>
+            <h3 onclick="openSopModal(${s.id})" class="font-bold text-slate-800 hover:text-[#1E3A5F] cursor-pointer leading-snug mb-2">${s.title}</h3>
+            <p class="text-xs text-slate-500 line-clamp-2 mb-3">${s.langkah[0] || ''}</p>
+            <div class="flex flex-wrap gap-1 mb-4">
+              ${s.tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-slate-500">#${t}</span>`).join('')}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400"><i class="fa-regular fa-comment mr-1"></i>${s.comments.length} • ${s.updatedAt}</span>
+            <button onclick="openSopModal(${s.id})" class="text-xs font-bold text-[#1E3A5F] hover:underline">Buka Detail →</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // MODAL DETAIL SOP + VERSIONING + APPROVE + KOMENTAR
+    // =========================================================
+    function openSopModal(id) {
+      currentSopId = id;
+      const sop = sops.find(s => s.id === id);
+      if (!sop) return;
+
+      document.getElementById('modal-sop-cat').textContent = sop.category;
+      document.getElementById('modal-sop-ver').textContent = 'v' + sop.version;
+      const stEl = document.getElementById('modal-sop-status');
+      stEl.textContent = sop.status;
+      stEl.className = `text-[11px] font-bold px-2 py-0.5 rounded-full ${sop.status === 'Aktif' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'}`;
+
+      document.getElementById('modal-sop-title').textContent = sop.title;
+      document.getElementById('modal-sop-meta').textContent = `Oleh ${sop.author} • Diperbarui ${sop.updatedAt}`;
+      document.getElementById('modal-sop-bahan').textContent = sop.bahan || '-';
+      document.getElementById('modal-sop-trouble').textContent = sop.troubleshooting || 'Belum ada catatan troubleshooting khusus.';
+
+      document.getElementById('modal-sop-langkah').innerHTML = sop.langkah.map((step, i) => `
+        <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-[#1E3A5F] text-white text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span><span>${step}</span></li>
+      `).join('');
+
+      // Kontrol RBAC tombol Verifikasi & Edit
+      const approveBtn = document.getElementById('modal-btn-approve');
+      if (currentRole === 'admin' && sop.status === 'Draft') {
+        approveBtn.classList.remove('hidden');
+      } else {
+        approveBtn.classList.add('hidden');
+      }
+      const editBtn = document.getElementById('modal-btn-edit');
+      editBtn.style.display = (currentRole === 'baru') ? 'none' : 'inline-flex';
+
+      // Riwayat versi
+      document.getElementById('modal-version-panel').classList.add('hidden');
+      document.getElementById('modal-version-list').innerHTML = sop.versions.map(v => `
+        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs">
+          <div class="flex items-center justify-between font-bold text-slate-700">
+            <span>${v.ver} — ${v.author}</span>
+            <span class="text-slate-400 font-normal">${v.date}</span>
+          </div>
+          <p class="text-slate-600 mt-1">${v.note}</p>
+        </div>
+      `).join('');
+
+      renderModalComments(sop);
+      document.getElementById('sop-modal').classList.remove('hidden');
+    }
+
+    function closeSopModal() {
+      document.getElementById('sop-modal').classList.add('hidden');
+    }
+
+    function toggleVersionHistory() {
+      document.getElementById('modal-version-panel').classList.toggle('hidden');
+    }
+
+    function approveCurrentSop() {
+      const sop = sops.find(s => s.id === currentSopId);
+      if (!sop) return;
+      sop.status = 'Aktif';
+      sop.versions.unshift({
+        ver: 'v' + sop.version,
+        date: 'Hari ini',
+        author: ROLES[currentRole].name,
+        note: 'Diverifikasi dan disetujui menjadi SOP Aktif oleh Pemilik/Admin.'
+      });
+      showToast(`SOP "${sop.title}" resmi terverifikasi (Aktif)!`, 'success');
+      openSopModal(sop.id);
+      renderAll();
+    }
+
+    function editCurrentSop() {
+      const sop = sops.find(s => s.id === currentSopId);
+      if (!sop) return;
+      closeSopModal();
+      navigateTo('unggah');
+      document.getElementById('form-sop-title').textContent = `Edit & Versioning SOP (v${sop.version} → Naik Versi)`;
+      document.getElementById('edit-sop-id').value = sop.id;
+      document.getElementById('inp-judul').value = sop.title;
+      document.getElementById('inp-kategori').value = sop.category;
+      document.getElementById('inp-tags').value = sop.tags.join(', ');
+      document.getElementById('inp-bahan').value = sop.bahan;
+      document.getElementById('inp-langkah').value = sop.langkah.join('\n');
+      document.getElementById('inp-troubleshooting').value = sop.troubleshooting;
+      document.getElementById('change-note-wrap').classList.remove('hidden');
+    }
+
+    function renderModalComments(sop) {
+      const el = document.getElementById('modal-comments-list');
+      if (sop.comments.length === 0) {
+        el.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada komentar atau pertanyaan untuk SOP ini.</p>`;
+        return;
+      }
+      el.innerHTML = sop.comments.map(c => `
+        <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 text-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-slate-700">${c.author} <span class="font-normal text-slate-400">(${c.role})</span></span>
+            <span class="text-slate-400">${c.time}</span>
+          </div>
+          <p class="text-slate-600">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function handleAddSopComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('modal-comment-input');
+      const sop = sops.find(s => s.id === currentSopId);
+      if (!sop || !input.value.trim()) return;
+      sop.comments.push({
+        author: ROLES[currentRole].name,
+        role: ROLES[currentRole].roleLabel,
+        time: 'Baru saja',
+        text: input.value.trim()
+      });
+      input.value = '';
+      renderModalComments(sop);
+      renderAll();
+      showToast('Komentar berhasil dikirim.', 'success');
+    }
+
+    // =========================================================
+    // FORM UNGGAH / EDIT SOP (EXTERNALIZATION)
+    // =========================================================
+    function cancelEditSop() {
+      document.getElementById('sop-form').reset();
+      document.getElementById('edit-sop-id').value = '';
+      document.getElementById('form-sop-title').textContent = 'Form Unggah SOP Baru';
+      document.getElementById('change-note-wrap').classList.add('hidden');
+      navigateTo('repositori');
+    }
+
+    function handleSaveSop(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-sop-id').value;
+      const title = document.getElementById('inp-judul').value.trim();
+      const category = document.getElementById('inp-kategori').value;
+      const tags = document.getElementById('inp-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      const bahan = document.getElementById('inp-bahan').value.trim();
+      const langkah = document.getElementById('inp-langkah').value.split('\n').map(l => l.replace(/^\d+\.\s*/, '').trim()).filter(Boolean);
+      const troubleshooting = document.getElementById('inp-troubleshooting').value.trim();
+      const user = ROLES[currentRole];
+
+      if (editId) {
+        const sop = sops.find(s => s.id === Number(editId));
+        if (sop) {
+          const nextVer = (parseFloat(sop.version) + 0.1).toFixed(1);
+          const note = document.getElementById('inp-change-note').value.trim() || 'Pembaruan konten prosedur operasional.';
+          sop.title = title;
+          sop.category = category;
+          sop.tags = tags;
+          sop.bahan = bahan;
+          sop.langkah = langkah;
+          sop.troubleshooting = troubleshooting;
+          sop.version = nextVer;
+          sop.updatedAt = 'Hari ini';
+          sop.status = (currentRole === 'admin') ? 'Aktif' : 'Draft';
+          sop.versions.unshift({ ver: 'v' + nextVer, date: 'Hari ini', author: user.name, note });
+          showToast(`SOP diperbarui ke versi v${nextVer}!`, 'success');
+        }
+      } else {
+        const newStatus = (currentRole === 'admin') ? 'Aktif' : 'Draft';
+        sops.unshift({
+          id: Date.now(),
+          title,
+          category,
+          tags: tags.length ? tags : ['operasional'],
+          version: '1.0',
+          status: newStatus,
+          author: user.name,
+          updatedAt: 'Hari ini',
+          bahan,
+          langkah,
+          troubleshooting,
+          versions: [{ ver: 'v1.0', date: 'Hari ini', author: user.name, note: 'Dokumentasi awal SOP baru.' }],
+          comments: []
+        });
+        showToast(newStatus === 'Aktif' ? 'SOP baru langsung diterbitkan (Aktif)!' : 'SOP disimpan sebagai Draft (menunggu verifikasi Admin).', newStatus === 'Aktif' ? 'success' : 'warning');
+      }
+
+      document.getElementById('sop-form').reset();
+      document.getElementById('edit-sop-id').value = '';
+      document.getElementById('form-sop-title').textContent = 'Form Unggah SOP Baru';
+      document.getElementById('change-note-wrap').classList.add('hidden');
+      navigateTo('repositori');
+    }
+
+    // =========================================================
+    // FORUM DISKUSI (SOCIALIZATION)
+    // =========================================================
+    function toggleNewTopicForm() {
+      document.getElementById('new-topic-form').classList.toggle('hidden');
+    }
+
+    function handleCreateTopic(e) {
+      e.preventDefault();
+      const user = ROLES[currentRole];
+      discussions.unshift({
+        id: Date.now(),
+        title: document.getElementById('topic-title').value.trim(),
+        category: document.getElementById('topic-cat').value,
+        author: user.name,
+        role: user.roleLabel,
+        time: 'Baru saja',
+        body: document.getElementById('topic-body').value.trim(),
+        replies: []
+      });
+      document.getElementById('new-topic-form').reset();
+      toggleNewTopicForm();
+      renderForum();
+      renderDashboard();
+      showToast('Topik diskusi baru berhasil diposting.', 'success');
+    }
+
+    function handleReplyTopic(e, topicId) {
+      e.preventDefault();
+      const input = document.getElementById(`reply-input-${topicId}`);
+      const topic = discussions.find(d => d.id === topicId);
+      if (!topic || !input.value.trim()) return;
+      const user = ROLES[currentRole];
+      topic.replies.push({ author: user.name, role: user.roleLabel, time: 'Baru saja', text: input.value.trim() });
+      input.value = '';
+      renderForum();
+      showToast('Balasan diskusi terkirim.', 'success');
+    }
+
+    function renderForum() {
+      const list = document.getElementById('forum-list');
+      list.innerHTML = discussions.map(d => `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700">${d.category}</span>
+              <span class="text-[11px] text-slate-400">${d.time}</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base">${d.title}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Oleh <strong>${d.author}</strong> (${d.role})</p>
+            <p class="text-sm text-slate-600 mt-2.5 leading-relaxed">${d.body}</p>
+          </div>
+
+          <div class="pl-4 border-l-2 border-slate-200 space-y-2.5">
+            ${d.replies.map(r => `
+              <div class="bg-slate-50 rounded-xl p-3 text-xs">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-slate-700">${r.author} <span class="font-normal text-slate-400">(${r.role})</span></span>
+                  <span class="text-slate-400">${r.time}</span>
+                </div>
+                <p class="text-slate-600">${r.text}</p>
+              </div>
+            `).join('')}
+
+            <form onsubmit="handleReplyTopic(event, ${d.id})" class="flex gap-2 pt-1">
+              <input id="reply-input-${d.id}" type="text" required placeholder="Tulis balasan atau solusi..." class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1E3A5F]" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#1E3A5F] text-white text-xs font-bold">Balas</button>
+            </form>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // ONBOARDING & KUIS (INTERNALIZATION)
+    // =========================================================
+    function toggleOnboardingCheck(sopId) {
+      if (onboardingChecked.includes(sopId)) {
+        onboardingChecked = onboardingChecked.filter(id => id !== sopId);
+      } else {
+        onboardingChecked.push(sopId);
+      }
+      renderOnboarding();
+    }
+
+    function renderOnboarding() {
+      const aktifSops = sops.filter(s => s.status === 'Aktif');
+      const total = aktifSops.length || 1;
+      const done = aktifSops.filter(s => onboardingChecked.includes(s.id)).length;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('onboard-progress-text').textContent = pct + '%';
+      document.getElementById('onboard-progress-bar').style.width = pct + '%';
+
+      document.getElementById('onboarding-checklist').innerHTML = aktifSops.map(s => {
+        const checked = onboardingChecked.includes(s.id);
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleOnboardingCheck(${s.id})" class="mt-1 w-4 h-4 accent-[#10B981] cursor-pointer" />
+            <div class="flex-1 min-w-0">
+              <div onclick="openSopModal(${s.id})" class="text-xs font-bold text-slate-800 hover:text-[#1E3A5F] cursor-pointer ${checked ? 'line-through text-slate-500' : ''}">${s.title}</div>
+              <div class="text-[11px] text-slate-400">${s.category} • v${s.version}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const quizForm = document.getElementById('quiz-form');
+      if (quizForm.innerHTML === '') {
+        quizForm.innerHTML = QUIZ_QUESTIONS.map((item, idx) => `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <p class="text-sm font-bold text-slate-800">${idx + 1}. ${item.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${item.options.map((opt, oIdx) => `
+                <label class="flex items-center gap-2 p-2.5 bg-white border border-slate-200 rounded-lg text-xs cursor-pointer hover:border-[#1E3A5F]">
+                  <input type="radio" name="q${idx}" value="${oIdx}" required class="accent-[#1E3A5F]" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `).join('') + `
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#1E3A5F] hover:bg-[#152942] text-white text-sm font-bold transition">
+            Submit Jawaban & Hitung Skor
+          </button>
+        `;
+      }
+    }
+
+    function handleSubmitQuiz(e) {
+      e.preventDefault();
+      let correct = 0;
+      const details = QUIZ_QUESTIONS.map((item, idx) => {
+        const val = document.querySelector(`input[name="q${idx}"]:checked`).value;
+        const isCorrect = Number(val) === item.answer;
+        if (isCorrect) correct++;
+        return `<li class="text-xs ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}"><strong>Soal ${idx + 1}:</strong> ${isCorrect ? 'Benar' : 'Kurang tepat'} — ${item.explain}</li>`;
+      }).join('');
+
+      const score = correct * 20;
+      const passed = score >= 80;
+      const resEl = document.getElementById('quiz-result');
+      resEl.className = `mt-6 p-5 rounded-2xl border fade-in ${passed ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+      resEl.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-xs font-bold uppercase ${passed ? 'text-emerald-700' : 'text-rose-700'}">${passed ? 'STATUS: LULUS ONBOARDING' : 'STATUS: BELUM LULUS'}</div>
+            <div class="text-2xl font-extrabold text-slate-800">Skor Anda: ${score} / 100</div>
+          </div>
+          <i class="fa-solid ${passed ? 'fa-circle-check text-[#10B981]' : 'fa-circle-xmark text-rose-500'} text-3xl"></i>
+        </div>
+        <ul class="space-y-1.5 border-t border-slate-200/60 pt-3">${details}</ul>
+      `;
+      resEl.classList.remove('hidden');
+      showToast(passed ? `Selamat! Anda lulus kuis dengan skor ${score}.` : `Skor ${score}. Silakan pelajari SOP kembali.`, passed ? 'success' : 'warning');
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderRepository();
+      renderForum();
+      renderOnboarding();
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function () {
+      navigateTo('dashboard');
+    };
+  </script>
+</body>
+</html>
